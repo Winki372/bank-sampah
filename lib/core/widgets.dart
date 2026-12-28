@@ -1,0 +1,305 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+
+import 'theme.dart';
+import 'util.dart';
+
+/// Tampilan kosong (empty state), syarat T3.
+class KartuKosong extends StatelessWidget {
+  final IconData icon;
+  final String judul, pesan;
+  const KartuKosong({
+    super.key,
+    required this.icon,
+    required this.judul,
+    required this.pesan,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 64, color: Warna.mu),
+            const SizedBox(height: 12),
+            Text(judul,
+                style: const TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 4),
+            Text(pesan,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Warna.mu)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ErrorRetry extends StatelessWidget {
+  final String pesan;
+  final VoidCallback onRetry;
+  const ErrorRetry({super.key, required this.pesan, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.cloud_off, size: 56, color: Warna.mu),
+            const SizedBox(height: 12),
+            Text(pesan, textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: onRetry,
+              style: FilledButton.styleFrom(
+                  minimumSize: const Size(160, 44)),
+              child: const Text('Coba Lagi'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// FutureBuilder siap pakai: loading, error + coba lagi, lalu isi.
+class AsyncBody<T> extends StatelessWidget {
+  final Future<T> future;
+  final Widget Function(T data) builder;
+  final VoidCallback onRetry;
+  const AsyncBody({
+    super.key,
+    required this.future,
+    required this.builder,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<T>(
+      future: future,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snap.hasError) {
+          return ErrorRetry(
+            pesan: pesanError(snap.error!),
+            onRetry: onRetry,
+          );
+        }
+        return builder(snap.data as T);
+      },
+    );
+  }
+}
+
+class ChipStatus extends StatelessWidget {
+  final String status;
+  const ChipStatus(this.status, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Color bg = Warna.ylBg, fg = const Color(0xFF7A5A00);
+    if (status == 'dijemput') {
+      bg = const Color(0xFFE3EEFC);
+      fg = const Color(0xFF2F6FD0);
+    } else if (status == 'selesai') {
+      bg = Warna.pale;
+      fg = Warna.dk;
+    }
+    final teks = status[0].toUpperCase() + status.substring(1);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(teks,
+          style: TextStyle(
+              color: fg, fontSize: 12, fontWeight: FontWeight.w600)),
+    );
+  }
+}
+
+/// Dropdown sederhana yang tampil seperti kolom isian.
+class PilihanField<T> extends StatelessWidget {
+  final String label;
+  final T? value;
+  final List<DropdownMenuItem<T>> items;
+  final ValueChanged<T?> onChanged;
+  const PilihanField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.items,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InputDecorator(
+      decoration: InputDecoration(labelText: label),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<T>(
+          value: value,
+          isExpanded: true,
+          isDense: true,
+          items: items,
+          onChanged: onChanged,
+        ),
+      ),
+    );
+  }
+}
+
+/// Peta mini OpenStreetMap dengan satu penanda.
+class PetaMini extends StatelessWidget {
+  final double lat, lng, tinggi;
+  const PetaMini({
+    super.key,
+    required this.lat,
+    required this.lng,
+    this.tinggi = 160,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final titik = LatLng(lat, lng);
+    return SizedBox(
+      height: tinggi,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: FlutterMap(
+          key: ValueKey('$lat,$lng'),
+          options: MapOptions(
+            initialCenter: titik,
+            initialZoom: 16,
+            interactionOptions: const InteractionOptions(
+              flags: InteractiveFlag.none,
+            ),
+          ),
+          children: [
+            TileLayer(
+              urlTemplate:
+                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              userAgentPackageName: 'com.example.bank_sampah',
+            ),
+            MarkerLayer(markers: [
+              Marker(
+                point: titik,
+                width: 40,
+                height: 40,
+                child: const Icon(Icons.location_on,
+                    color: Warna.red, size: 40),
+              ),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Judul bagian kecil di dalam halaman.
+class JudulBagian extends StatelessWidget {
+  final String teks;
+  const JudulBagian(this.teks, {super.key});
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(0, 16, 0, 8),
+        child: Text(teks,
+            style: const TextStyle(
+                fontSize: 15, fontWeight: FontWeight.w700)),
+      );
+}
+
+class BarisInfo extends StatelessWidget {
+  final String label, nilai;
+  const BarisInfo(this.label, this.nilai, {super.key});
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 120,
+              child: Text(label,
+                  style: const TextStyle(color: Warna.mu)),
+            ),
+            Expanded(child: Text(nilai)),
+          ],
+        ),
+      );
+}
+
+/// Kerangka bottom sheet: Batal di kiri, aksi di kanan.
+class KerangkaSheet extends StatelessWidget {
+  final String judul, labelAksi;
+  final bool sibuk;
+  final VoidCallback onAksi;
+  final List<Widget> isi;
+  const KerangkaSheet({
+    super.key,
+    required this.judul,
+    required this.labelAksi,
+    required this.onAksi,
+    required this.isi,
+    this.sibuk = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final kb = MediaQuery.of(context).viewInsets.bottom;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 16, 20, 16 + kb),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(judul,
+                style: const TextStyle(
+                    fontSize: 18, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 16),
+            ...isi,
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: sibuk ? null : () => Navigator.pop(context),
+                    child: const Text('Batal'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: sibuk ? null : onAksi,
+                    child: sibuk
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white),
+                          )
+                        : Text(labelAksi),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -150,11 +150,18 @@ class _JenisSampahListState extends State<JenisSampahListPage> {
                               color: Warna.dk,
                             ),
                           ),
-                          title: Text(j.nama),
-                          subtitle: Text(j.kategori),
+                          title: Text(
+                            j.nama,
+                            style: const TextStyle(fontSize: 14),
+                          ),
+                          subtitle: Text(
+                            j.kategori,
+                            style: const TextStyle(fontSize: 11),
+                          ),
                           trailing: Text(
                             '${rupiah(j.harga)}/kg',
                             style: const TextStyle(
+                              fontSize: 16,
                               fontWeight: FontWeight.w700,
                               color: Warna.dk,
                             ),

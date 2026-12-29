@@ -146,9 +146,12 @@ class _JenisSampahListState extends State<JenisSampahListPage> {
                         color: Colors.white,
                         child: ListTile(
                           onTap: () => _bukaSheet(j),
-                          leading: const CircleAvatar(
+                          leading: CircleAvatar(
                             backgroundColor: Warna.pale,
-                            child: Icon(Icons.recycling, color: Warna.dk),
+                            child: Icon(
+                              ikonKategori(j.kategori),
+                              color: Warna.dk,
+                            ),
                           ),
                           title: Text(j.nama),
                           subtitle: Text(j.kategori),

@@ -46,7 +46,7 @@ class _AuthGateState extends State<AuthGate> {
           return Scaffold(
             body: ErrorRetry(
               pesan: pesanError(snap.error!),
-              onRetry: () => setState(() => _future = _muat()),
+              onRetry: () => setState(() { _future = _muat(); }),
             ),
           );
         }

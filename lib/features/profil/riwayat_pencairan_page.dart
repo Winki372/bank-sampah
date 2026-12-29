@@ -23,7 +23,7 @@ class _RiwayatPencairanState extends State<RiwayatPencairanPage> {
     _future = Repo.pencairanSaya();
   }
 
-  void _muat() => setState(() => _future = Repo.pencairanSaya());
+  void _muat() => setState(() { _future = Repo.pencairanSaya(); });
 
   String _rincian(Pencairan p) {
     final ref = p.noReferensi == null ? '' : '\nRef: ${p.noReferensi}';

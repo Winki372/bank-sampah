@@ -24,7 +24,7 @@ class _RiwayatSetoranState extends State<RiwayatSetoranPage> {
     _future = Repo.setoranSaya();
   }
 
-  void _muat() => setState(() => _future = Repo.setoranSaya());
+  void _muat() => setState(() { _future = Repo.setoranSaya(); });
 
   @override
   Widget build(BuildContext context) {

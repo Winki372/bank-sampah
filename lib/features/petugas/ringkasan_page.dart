@@ -27,7 +27,7 @@ class _RingkasanState extends State<RingkasanPage> {
     return Map<String, dynamic>.from(r as Map);
   }
 
-  void _segarkan() => setState(() => _future = _muat());
+  void _segarkan() => setState(() { _future = _muat(); });
 
   Widget _kotak(String label, String nilai, {Color? warna}) {
     return Card(

@@ -25,7 +25,7 @@ class _JadwalState extends State<JadwalPage> {
     _future = Repo.jadwal();
   }
 
-  void _muat() => setState(() => _future = Repo.jadwal());
+  void _muat() => setState(() { _future = Repo.jadwal(); });
 
   Future<void> _form([Jadwal? j]) async {
     final ok = await showModalBottomSheet<bool>(

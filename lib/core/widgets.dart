@@ -169,12 +169,17 @@ class PilihanField<T> extends StatelessWidget {
 class PetaMini extends StatefulWidget {
   final double lat, lng, tinggi;
   final bool posisiSaya;
+
+  /// Bila diisi, pin diam di tengah dan pengguna menggeser peta untuk memilih
+  /// titik; callback menerima koordinat tengah peta.
+  final ValueChanged<LatLng>? onPilih;
   const PetaMini({
     super.key,
     required this.lat,
     required this.lng,
     this.tinggi = 160,
     this.posisiSaya = false,
+    this.onPilih,
   });
 
   @override
@@ -214,7 +219,8 @@ class _PetaMiniState extends State<PetaMini> {
   void didUpdateWidget(PetaMini lama) {
     super.didUpdateWidget(lama);
     // Koordinat berganti (mis. ambil lokasi ulang): pusatkan peta ke titik baru.
-    if (lama.lat != widget.lat || lama.lng != widget.lng) {
+    if (widget.onPilih == null &&
+        (lama.lat != widget.lat || lama.lng != widget.lng)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _ctrl.move(LatLng(widget.lat, widget.lng), 16);
       });
@@ -253,6 +259,11 @@ class _PetaMiniState extends State<PetaMini> {
               options: MapOptions(
                 initialCenter: titik,
                 initialZoom: 16,
+                onPositionChanged: widget.onPilih == null
+                    ? null
+                    : (kamera, olehPengguna) {
+                        if (olehPengguna) widget.onPilih!(kamera.center);
+                      },
                 interactionOptions: const InteractionOptions(
                   flags: InteractiveFlag.drag |
                       InteractiveFlag.pinchZoom |
@@ -266,13 +277,14 @@ class _PetaMiniState extends State<PetaMini> {
                   userAgentPackageName: 'com.example.bank_sampah',
                 ),
                 MarkerLayer(markers: [
-                  Marker(
-                    point: titik,
-                    width: 40,
-                    height: 40,
-                    child: const Icon(Icons.location_on,
-                        color: Warna.red, size: 40),
-                  ),
+                  if (widget.onPilih == null)
+                    Marker(
+                      point: titik,
+                      width: 40,
+                      height: 40,
+                      child: const Icon(Icons.location_on,
+                          color: Warna.red, size: 40),
+                    ),
                   if (_saya != null)
                     Marker(
                       point: _saya!,
@@ -292,6 +304,16 @@ class _PetaMiniState extends State<PetaMini> {
                 ]),
               ],
             ),
+            if (widget.onPilih != null)
+              IgnorePointer(
+                child: Center(
+                  child: Transform.translate(
+                    offset: const Offset(0, -20), // ujung pin tepat di tengah
+                    child: const Icon(Icons.location_on,
+                        color: Warna.red, size: 40),
+                  ),
+                ),
+              ),
             Positioned(
               right: 8,
               bottom: 8,
@@ -301,7 +323,8 @@ class _PetaMiniState extends State<PetaMini> {
                   if (_saya != null)
                     _tombol(Icons.my_location,
                         () => _ctrl.move(_saya!, 17)),
-                  _tombol(Icons.location_on, () => _ctrl.move(titik, 16)),
+                  if (widget.onPilih == null)
+                    _tombol(Icons.location_on, () => _ctrl.move(titik, 16)),
                 ],
               ),
             ),
@@ -401,6 +424,74 @@ class KerangkaSheet extends StatelessWidget {
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Layar penuh untuk melihat foto: geser antar foto, cubit atau ketuk dua
+/// kali untuk memperbesar.
+class FotoViewer extends StatefulWidget {
+  final List<String> urls;
+  final int awal;
+  final String judul;
+  const FotoViewer({
+    super.key,
+    required this.urls,
+    this.awal = 0,
+    this.judul = 'Foto',
+  });
+
+  @override
+  State<FotoViewer> createState() => _FotoViewerState();
+}
+
+class _FotoViewerState extends State<FotoViewer> {
+  late final PageController _pc;
+  late int _i;
+
+  @override
+  void initState() {
+    super.initState();
+    _i = widget.awal;
+    _pc = PageController(initialPage: widget.awal);
+  }
+
+  @override
+  void dispose() {
+    _pc.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        title: Text('${widget.judul}  (${_i + 1}/${widget.urls.length})'),
+      ),
+      body: PageView.builder(
+        controller: _pc,
+        itemCount: widget.urls.length,
+        onPageChanged: (i) => setState(() => _i = i),
+        itemBuilder: (c, i) => InteractiveViewer(
+          minScale: 1,
+          maxScale: 5,
+          child: Center(
+            child: Image.network(
+              widget.urls[i],
+              fit: BoxFit.contain,
+              loadingBuilder: (c, child, p) => p == null
+                  ? child
+                  : const Center(
+                      child: CircularProgressIndicator(color: Colors.white)),
+              errorBuilder: (c, e, s) => const Icon(Icons.broken_image,
+                  color: Colors.white54, size: 64),
+            ),
+          ),
         ),
       ),
     );

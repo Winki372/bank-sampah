@@ -37,7 +37,7 @@ class _KelolaAkunState extends State<KelolaAkunPage> {
   void _segarkan() => setState(() { _future = _muat(); });
 
   Future<void> _tambah() async {
-    final ok = await showModalBottomSheet<bool>(
+    await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -45,7 +45,7 @@ class _KelolaAkunState extends State<KelolaAkunPage> {
       ),
       builder: (c) => const _TambahPetugasSheet(),
     );
-    if (ok == true) _segarkan();
+    if (mounted) _segarkan();
   }
 
   Future<void> _cabut(Profil p) async {
@@ -132,7 +132,7 @@ class _TambahPetugasState extends State<_TambahPetugasSheet> {
     final temp = SupabaseClient(
       Config.url,
       Config.key,
-        authOptions: const AuthClientOptions(
+      authOptions: const AuthClientOptions(
         autoRefreshToken: false,
         authFlowType: AuthFlowType.implicit,
       ),

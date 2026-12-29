@@ -5,7 +5,6 @@ import '../../core/repo.dart';
 import '../../core/theme.dart';
 import '../../core/util.dart';
 import '../../core/widgets.dart';
-import 'jenis_sampah_detail_page.dart';
 
 /// N3: daftar jenis sampah + pencarian (F4) + filter kelompok.
 class JenisSampahListPage extends StatefulWidget {
@@ -26,7 +25,9 @@ class _JenisSampahListState extends State<JenisSampahListPage> {
     _future = Repo.jenisSampah();
   }
 
-  void _muat() => setState(() { _future = Repo.jenisSampah(); });
+  void _muat() => setState(() {
+    _future = Repo.jenisSampah();
+  });
 
   void _bukaSheet(JenisSampah j) {
     showModalBottomSheet(
@@ -37,7 +38,7 @@ class _JenisSampahListState extends State<JenisSampahListPage> {
       ),
       builder: (c) => DraggableScrollableSheet(
         expand: false,
-        initialChildSize: 0.5,
+        initialChildSize: 0.6,
         minChildSize: 0.3,
         maxChildSize: 0.9,
         builder: (c, scroll) => ListView(
@@ -64,18 +65,14 @@ class _JenisSampahListState extends State<JenisSampahListPage> {
             ),
             const SizedBox(height: 12),
             Text(j.deskripsi),
-            const SizedBox(height: 16),
-            OutlinedButton(
-              onPressed: () {
-                Navigator.pop(c);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => JenisSampahDetailPage(jenis: j),
-                  ),
-                );
-              },
-              child: const Text('Lihat Selengkapnya'),
+            const JudulBagian('Ketentuan pemilahan'),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Warna.ylBg,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(j.ketentuan),
             ),
           ],
         ),

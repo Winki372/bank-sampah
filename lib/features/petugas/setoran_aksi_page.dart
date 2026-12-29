@@ -116,7 +116,7 @@ class _SetoranAksiState extends State<SetoranAksiPage> {
           if (s.totalNilai != null) BarisInfo('Total', rupiah(s.totalNilai!)),
           if (s.catatan != null) BarisInfo('Catatan', s.catatan!),
           const JudulBagian('Titik jemput'),
-          PetaMini(lat: s.lat, lng: s.lng),
+          PetaMini(lat: s.lat, lng: s.lng, posisiSaya: true),
           const SizedBox(height: 20),
           if (s.status == 'diajukan')
             FilledButton.icon(

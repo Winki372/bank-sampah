@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'lokasi.dart';
 import 'theme.dart';
 import 'util.dart';
 
@@ -161,47 +165,146 @@ class PilihanField<T> extends StatelessWidget {
   }
 }
 
-/// Peta mini OpenStreetMap dengan satu penanda.
-class PetaMini extends StatelessWidget {
+/// Peta mini OpenStreetMap: pin titik jemput + (opsional) posisi saya.
+class PetaMini extends StatefulWidget {
   final double lat, lng, tinggi;
+  final bool posisiSaya;
   const PetaMini({
     super.key,
     required this.lat,
     required this.lng,
     this.tinggi = 160,
+    this.posisiSaya = false,
   });
 
   @override
+  State<PetaMini> createState() => _PetaMiniState();
+}
+
+class _PetaMiniState extends State<PetaMini> {
+  final _ctrl = MapController();
+  LatLng? _saya;
+  StreamSubscription<Position>? _sub;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.posisiSaya) _mulaiLacak();
+  }
+
+  Future<void> _mulaiLacak() async {
+    try {
+      final p = await ambilLokasi(); // sekaligus meminta izin lokasi
+      if (!mounted) return;
+      setState(() => _saya = LatLng(p.latitude, p.longitude));
+      _sub = Geolocator.getPositionStream(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          distanceFilter: 5, // perbarui tiap bergerak 5 meter
+        ),
+      ).listen((p) {
+        if (mounted) setState(() => _saya = LatLng(p.latitude, p.longitude));
+      });
+    } catch (_) {
+      // GPS mati atau izin ditolak: peta tetap tampil tanpa titik biru
+    }
+  }
+
+  @override
+  void didUpdateWidget(PetaMini lama) {
+    super.didUpdateWidget(lama);
+    // Koordinat berganti (mis. ambil lokasi ulang): pusatkan peta ke titik baru.
+    if (lama.lat != widget.lat || lama.lng != widget.lng) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _ctrl.move(LatLng(widget.lat, widget.lng), 16);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  Widget _tombol(IconData ikon, VoidCallback aksi) => Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: FloatingActionButton.small(
+          heroTag: null,
+          backgroundColor: Colors.white,
+          foregroundColor: Warna.dk,
+          onPressed: aksi,
+          child: Icon(ikon),
+        ),
+      );
+
+  @override
   Widget build(BuildContext context) {
-    final titik = LatLng(lat, lng);
+    final titik = LatLng(widget.lat, widget.lng);
     return SizedBox(
-      height: tinggi,
+      height: widget.tinggi,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
-        child: FlutterMap(
-          key: ValueKey('$lat,$lng'),
-          options: MapOptions(
-            initialCenter: titik,
-            initialZoom: 16,
-            interactionOptions: const InteractionOptions(
-              flags: InteractiveFlag.none,
-            ),
-          ),
+        child: Stack(
           children: [
-            TileLayer(
-              urlTemplate:
-                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              userAgentPackageName: 'com.example.bank_sampah',
-            ),
-            MarkerLayer(markers: [
-              Marker(
-                point: titik,
-                width: 40,
-                height: 40,
-                child: const Icon(Icons.location_on,
-                    color: Warna.red, size: 40),
+            FlutterMap(
+              mapController: _ctrl,
+              options: MapOptions(
+                initialCenter: titik,
+                initialZoom: 16,
+                interactionOptions: const InteractionOptions(
+                  flags: InteractiveFlag.drag |
+                      InteractiveFlag.pinchZoom |
+                      InteractiveFlag.doubleTapZoom,
+                ),
               ),
-            ]),
+              children: [
+                TileLayer(
+                  urlTemplate:
+                      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'com.example.bank_sampah',
+                ),
+                MarkerLayer(markers: [
+                  Marker(
+                    point: titik,
+                    width: 40,
+                    height: 40,
+                    child: const Icon(Icons.location_on,
+                        color: Warna.red, size: 40),
+                  ),
+                  if (_saya != null)
+                    Marker(
+                      point: _saya!,
+                      width: 22,
+                      height: 22,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.blue,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 3),
+                          boxShadow: const [
+                            BoxShadow(blurRadius: 4, color: Colors.black38)
+                          ],
+                        ),
+                      ),
+                    ),
+                ]),
+              ],
+            ),
+            Positioned(
+              right: 8,
+              bottom: 8,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_saya != null)
+                    _tombol(Icons.my_location,
+                        () => _ctrl.move(_saya!, 17)),
+                  _tombol(Icons.location_on, () => _ctrl.move(titik, 16)),
+                ],
+              ),
+            ),
           ],
         ),
       ),

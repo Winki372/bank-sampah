@@ -132,7 +132,10 @@ class _TambahPetugasState extends State<_TambahPetugasSheet> {
     final temp = SupabaseClient(
       Config.url,
       Config.key,
-      authOptions: const AuthClientOptions(autoRefreshToken: false),
+        authOptions: const AuthClientOptions(
+        autoRefreshToken: false,
+        authFlowType: AuthFlowType.implicit,
+      ),
     );
     try {
       final res = await temp.auth.signUp(

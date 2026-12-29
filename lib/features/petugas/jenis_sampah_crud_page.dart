@@ -170,6 +170,13 @@ class _JenisSampahCrudState extends State<JenisSampahCrudPage> {
                         color: Colors.white,
                         child: ListTile(
                           onTap: () => _detail(j),
+                          leading: CircleAvatar(
+                            backgroundColor: Warna.pale,
+                            child: Icon(
+                              ikonKategori(j.kategori),
+                              color: Warna.dk,
+                            ),
+                          ),
                           title: Text(j.nama),
                           subtitle: Text(j.kategori),
                           trailing: Text(

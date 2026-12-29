@@ -406,3 +406,21 @@ class KerangkaSheet extends StatelessWidget {
     );
   }
 }
+
+/// Ikon sesuai kategori sampah. Kategori baru otomatis memakai ikon daur ulang.
+IconData ikonKategori(String kategori) {
+  switch (kategori.toLowerCase()) {
+    case 'plastik':
+      return Icons.local_drink;
+    case 'kertas':
+      return Icons.description;
+    case 'logam':
+      return Icons.build;
+    case 'kaca':
+      return Icons.wine_bar;
+    case 'organik':
+      return Icons.eco;
+    default:
+      return Icons.recycling;
+  }
+}

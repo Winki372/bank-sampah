@@ -36,6 +36,8 @@ class _AjukanSetoranState extends State<AjukanSetoranPage> {
   int? _jenisId;
   int? _jadwalId;
   double? _lat, _lng;
+  int _gpsKe = 0; // peta dibangun ulang tiap kali GPS diambil
+  bool _geserPeta = false; // halaman tidak ikut bergulir saat peta digeser
   final List<XFile> _foto = [];
   bool _dipilah = false;
   bool _ambilGps = false;
@@ -64,6 +66,7 @@ class _AjukanSetoranState extends State<AjukanSetoranPage> {
     try {
       final p = await ambilLokasi();
       setState(() {
+        _gpsKe++;
         _lat = p.latitude;
         _lng = p.longitude;
       });
@@ -184,7 +187,9 @@ class _AjukanSetoranState extends State<AjukanSetoranPage> {
       appBar: AppBar(title: const Text('Ajukan Setoran')),
       body: AsyncBody<_Opsi>(
         future: _future,
-        onRetry: () => setState(() { _future = _muat(); }),
+        onRetry: () => setState(() {
+          _future = _muat();
+        }),
         builder: (o) {
           if (o.jadwal.isEmpty) {
             return const KartuKosong(
@@ -196,6 +201,7 @@ class _AjukanSetoranState extends State<AjukanSetoranPage> {
           return Form(
             key: _form,
             child: ListView(
+              physics: _geserPeta ? const NeverScrollableScrollPhysics() : null,
               padding: const EdgeInsets.all(16),
               children: [
                 PilihanField<int>(
@@ -254,7 +260,25 @@ class _AjukanSetoranState extends State<AjukanSetoranPage> {
                 ),
                 if (_lat != null) ...[
                   const SizedBox(height: 8),
-                  PetaMini(lat: _lat!, lng: _lng!),
+                  Listener(
+                    onPointerDown: (_) => setState(() => _geserPeta = true),
+                    onPointerUp: (_) => setState(() => _geserPeta = false),
+                    onPointerCancel: (_) => setState(() => _geserPeta = false),
+                    child: PetaMini(
+                      key: ValueKey(_gpsKe),
+                      lat: _lat!,
+                      lng: _lng!,
+                      tinggi: 220,
+                      onPilih: (t) => setState(() {
+                        _lat = t.latitude;
+                        _lng = t.longitude;
+                      }),
+                    ),
+                  ),
+                  const Text(
+                    'Geser peta untuk memindahkan titik jemput',
+                    style: TextStyle(color: Warna.mu, fontSize: 12),
+                  ),
                   Text(
                     '${_lat!.toStringAsFixed(5)}, '
                     '${_lng!.toStringAsFixed(5)}',

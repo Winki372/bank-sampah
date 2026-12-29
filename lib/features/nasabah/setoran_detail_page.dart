@@ -90,14 +90,26 @@ class SetoranDetailPage extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final u in snap.data!)
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: Image.network(
-                        u,
-                        width: 100,
-                        height: 100,
-                        fit: BoxFit.cover,
+                  for (var i = 0; i < snap.data!.length; i++)
+                    GestureDetector(
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => FotoViewer(
+                            urls: snap.data!,
+                            awal: i,
+                            judul: nomorNota(s.id, s.tanggal),
+                          ),
+                        ),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.network(
+                          snap.data![i],
+                          width: 110,
+                          height: 110,
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
                 ],

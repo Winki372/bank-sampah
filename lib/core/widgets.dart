@@ -1,12 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'lokasi.dart';
 import 'theme.dart';
 import 'util.dart';
-import 'dart:async';
-import 'package:geolocator/geolocator.dart';
-import 'lokasi.dart';
 
 /// Tampilan kosong (empty state), syarat T3.
 class KartuKosong extends StatelessWidget {
@@ -164,7 +165,6 @@ class PilihanField<T> extends StatelessWidget {
   }
 }
 
-/// Peta mini OpenStreetMap dengan satu penanda.
 /// Peta mini OpenStreetMap: pin titik jemput + (opsional) posisi saya.
 class PetaMini extends StatefulWidget {
   final double lat, lng, tinggi;
@@ -211,8 +211,20 @@ class _PetaMiniState extends State<PetaMini> {
   }
 
   @override
+  void didUpdateWidget(PetaMini lama) {
+    super.didUpdateWidget(lama);
+    // Koordinat berganti (mis. ambil lokasi ulang): pusatkan peta ke titik baru.
+    if (lama.lat != widget.lat || lama.lng != widget.lng) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _ctrl.move(LatLng(widget.lat, widget.lng), 16);
+      });
+    }
+  }
+
+  @override
   void dispose() {
     _sub?.cancel();
+    _ctrl.dispose();
     super.dispose();
   }
 

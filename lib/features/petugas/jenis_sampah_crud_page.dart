@@ -26,7 +26,7 @@ class _JenisSampahCrudState extends State<JenisSampahCrudPage> {
     _future = Repo.jenisSampah();
   }
 
-  void _muat() => setState(() => _future = Repo.jenisSampah());
+  void _muat() => setState(() { _future = Repo.jenisSampah(); });
 
   Future<void> _form([JenisSampah? j]) async {
     final ok = await showModalBottomSheet<bool>(

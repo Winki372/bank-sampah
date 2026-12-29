@@ -184,7 +184,7 @@ class _AjukanSetoranState extends State<AjukanSetoranPage> {
       appBar: AppBar(title: const Text('Ajukan Setoran')),
       body: AsyncBody<_Opsi>(
         future: _future,
-        onRetry: () => setState(() => _future = _muat()),
+        onRetry: () => setState(() { _future = _muat(); }),
         builder: (o) {
           if (o.jadwal.isEmpty) {
             return const KartuKosong(

@@ -34,7 +34,7 @@ class _KelolaAkunState extends State<KelolaAkunPage> {
     return r.map((e) => Profil.fromJson(e)).toList();
   }
 
-  void _segarkan() => setState(() => _future = _muat());
+  void _segarkan() => setState(() { _future = _muat(); });
 
   Future<void> _tambah() async {
     final ok = await showModalBottomSheet<bool>(

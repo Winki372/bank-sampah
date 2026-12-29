@@ -49,7 +49,7 @@ class _ProfilNasabahState extends State<ProfilNasabahPage> {
     return _Data(p, s, r == null ? null : Akun.fromJson(r));
   }
 
-  void _segarkan() => setState(() => _future = _muat());
+  void _segarkan() => setState(() { _future = _muat(); });
 
   Future<void> _sheet(Widget w) async {
     final ok = await showModalBottomSheet<bool>(

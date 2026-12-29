@@ -26,7 +26,7 @@ class _JenisSampahListState extends State<JenisSampahListPage> {
     _future = Repo.jenisSampah();
   }
 
-  void _muat() => setState(() => _future = Repo.jenisSampah());
+  void _muat() => setState(() { _future = Repo.jenisSampah(); });
 
   void _bukaSheet(JenisSampah j) {
     showModalBottomSheet(
